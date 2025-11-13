@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Description</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom right, #0f6e58, #006699);
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background-color: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 20px;
+            width: 100%;
+            max-width: 500px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            text-align: center;
+        }
+
+        h1 {
+            color: #007BFF;
+            font-size: 2rem;
+            margin-bottom: 20px;
+        }
+
+        textarea, button {
+            width: 100%;
+            padding: 15px;
+            margin: 10px 0;
+            font-size: 16px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
+        }
+
+        textarea {
+            height: 100px;
+            resize: none;
+            background-color: #f3f3f3;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #007BFF;
+            background-color: #fff;
+        }
+
+        button {
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s ease;
+        }
+
+        button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Predict CVSS</h1>
+        <form id="descriptionForm">
+            <textarea id="incidentDescription" placeholder="Enter incident description here..." required></textarea>
+            <button type="submit">Predict CVSS</button>
+        </form>
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const descriptionForm = document.getElementById('descriptionForm');
+        const resultDiv = document.getElementById('result');
+
+        descriptionForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const description = document.getElementById('incidentDescription').value;
+
+            try {
+                const response = await fetch('/predict-description', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ description })
+                });
+                const result = await response.json();
+
+                if (result.cvss_score) {
+                    resultDiv.textContent = `Predicted CVSS Score: ${result.cvss_score}`;
+                } else {
+                    resultDiv.textContent = result.error || 'Prediction failed.';
+                }
+            } catch (error) {
+                resultDiv.textContent = 'Error: Could not complete the request.';
+            }
+        });
+    </script>
+</body>
+</html>
